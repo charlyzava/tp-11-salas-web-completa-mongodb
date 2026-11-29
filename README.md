@@ -219,7 +219,7 @@ Creá una reserva desde `http://localhost:3000/reservas/nueva` o mediante POST a
 }
 ```
 
-Copiá el `id` devuelto por la API o visible en el detalle web. En los comandos siguientes reemplazá `ID_DE_LA_RESERVA` por ese mismo valor de 24 caracteres hexadecimales. No crees otra reserva entre las pruebas.
+Copiá el `id` devuelto por la API o visible en el detalle web. En las pruebas siguientes reemplazá `ID_DE_LA_RESERVA` por ese mismo valor de 24 caracteres hexadecimales. No crees otra reserva entre las pruebas.
 
 ### 9.2 Prueba de edición web y redirección 303
 
@@ -230,38 +230,20 @@ Copiá el `id` devuelto por la API o visible en el detalle web. En los comandos 
 5. Comprobá que la respuesta sea `303 See Other` y que el encabezado `Location` apunte a `/reservas/ID_DE_LA_RESERVA`.
 6. Verificá en el detalle que se muestren los valores nuevos.
 
-También podés inspeccionar la respuesta con `curl` enviando los campos como formulario URL-encoded:
-
-```bash
-curl -i -X POST "http://localhost:3000/reservas/ID_DE_LA_RESERVA/editar" \
-  -H "Content-Type: application/x-www-form-urlencoded" \
-  --data-urlencode "estudiante=Ana Ejemplo" \
-  --data-urlencode "email=ana@example.com" \
-  --data-urlencode "sala=Sala Norte" \
-  --data-urlencode "fecha=2026-11-20" \
-  --data-urlencode "turno=Mañana" \
-  --data-urlencode "personas=3" \
-  --data-urlencode "estado=confirmada"
-```
-
-La respuesta esperada es `HTTP/1.1 303 See Other` con un encabezado `Location` hacia el detalle del mismo ID.
-
 ### 9.3 Prueba de PUT válido con el mismo ID
 
-En Postman o con `curl`, enviá PUT al mismo identificador. Ejemplo:
+En Postman, enviá un `PUT` a `http://localhost:3000/api/reservas/ID_DE_LA_RESERVA` con **Body → raw → JSON** y este contenido:
 
-```bash
-curl -i -X PUT "http://localhost:3000/api/reservas/ID_DE_LA_RESERVA" \
-  -H "Content-Type: application/json" \
-  -d '{
-    "estudiante": "Ana Ejemplo",
-    "email": "ana@example.com",
-    "sala": "Sala Sur",
-    "fecha": "2026-11-21",
-    "turno": "Tarde",
-    "personas": 4,
-    "estado": "confirmada"
-  }'
+```json
+{
+  "estudiante": "Ana Ejemplo",
+  "email": "ana@example.com",
+  "sala": "Sala Sur",
+  "fecha": "2026-11-21",
+  "turno": "Tarde",
+  "personas": 4,
+  "estado": "confirmada"
+}
 ```
 
 Resultado esperado: `200 OK` y un JSON con los siete campos actualizados. Consultá luego `GET /api/reservas/ID_DE_LA_RESERVA` y comprobá que el ID no cambió.
