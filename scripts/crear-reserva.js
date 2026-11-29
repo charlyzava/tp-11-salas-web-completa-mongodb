@@ -7,8 +7,8 @@ async function main() {
   try {
     await conectarBaseDatos();
     const reserva = await Reserva.create({
-      estudiante: "Victor Hernandez",
-      email: "victorher@gmail.com",
+      estudiante: "Victor Ejemplo",
+      email: "victor.ejemplo@example.com",
       sala: "Sala Norte",
       fecha: "2026-09-22",
       turno: "Tarde",

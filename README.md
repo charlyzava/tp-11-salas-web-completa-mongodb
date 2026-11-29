@@ -2,6 +2,8 @@
 
 Aplicación para administrar reservas de salas mediante una interfaz web renderizada con EJS y una API REST. La persistencia se realiza en MongoDB usando Mongoose.
 
+**Repositorio de entrega:** https://github.com/charlyzava/tp-11-salas-web-completa-mongodb
+
 ## 1. Tecnologías y requisitos
 
 - Node.js 20.19.0 o superior.
@@ -46,7 +48,7 @@ Ejemplo de `.env` (no usar estas credenciales de ejemplo):
 ```env
 PORT=3000
 NODE_ENV=development
-MONGODB_URI=mongodb+srv://USUARIO:CLAVE@HOST/reservas_salas?retryWrites=true&w=majority
+MONGODB_URI=mongodb+srv://USUARIO:CLAVE@HOST/reservas_salas_u11?retryWrites=true&w=majority
 ```
 
 Si la contraseña contiene caracteres especiales, codificalos para URL. No publiques ni compartas `.env`; el archivo está excluido del repositorio mediante `.gitignore`.
@@ -306,7 +308,15 @@ node scripts/validar-reserva.js
 
 ## 11. Formato y análisis estático
 
-Comprobá formato y lint:
+Comprobá formato, lint y el conjunto completo con un solo comando:
+
+```bash
+npm run check
+```
+
+`npm run check` ejecuta `npm run format:check` y `npm run lint`. Durante la verificación final terminó con código de salida `0`.
+
+También podés ejecutar las comprobaciones por separado:
 
 ```bash
 npm run format:check
@@ -335,3 +345,48 @@ npm run format
 - Validá los datos recibidos antes de guardarlos.
 - Usá permisos mínimos para el usuario de MongoDB.
 - No dejes habilitado el acceso público a MongoDB Atlas como solución permanente a un problema de conexión.
+
+## 14. Evidencia de la verificación final
+
+Verificación realizada el 2026-11-29 contra MongoDB Atlas (`reservas_salas_u11`, colección `reservas`), con el servidor en `http://localhost:3000`. No se incluyen credenciales ni datos personales reales.
+
+### 14.1 Comandos ejecutados
+
+| Comando                                              | Resultado                                              |
+| ---------------------------------------------------- | ------------------------------------------------------ |
+| `npm ci`                                             | `exit 0`; dependencias instaladas, 0 vulnerabilidades. |
+| `npm run check`                                      | `exit 0` (`format:check` + `lint`).                    |
+| `node --env-file=.env scripts/comprobar-conexion.js` | `exit 0`; conexión establecida.                        |
+
+### 14.2 Capturas de navegador
+
+| Caso de la consigna     | Resultado verificado                                                                | Captura                                                               |
+| ----------------------- | ----------------------------------------------------------------------------------- | --------------------------------------------------------------------- |
+| Abrir edición           | Siete campos precargados con `estado="pendiente"`                                   | [02-edicion-precargada.png](evidencias/02-edicion-precargada.png)     |
+| Guardar desde web       | `303 See Other` al detalle del mismo ID y valores visibles                          | [04-detalle-tras-guardar.png](evidencias/04-detalle-tras-guardar.png) |
+| Cancelar                | Sin escritura; el documento sigue igual                                             | [01-listado-precarga.png](evidencias/01-listado-precarga.png)         |
+| Formulario inválido     | HTML `400`, vista `editar`, estudiante `Prueba Invalida` y `personas=0` conservados | [03-formulario-invalido.png](evidencias/03-formulario-invalido.png)   |
+| PUT completo            | `200`, mismo ID; la precarga web refleja los valores                                | [05-api-detalle.png](evidencias/05-api-detalle.png)                   |
+| ID inválido             | HTML `400`                                                                          | [06-id-invalido.png](evidencias/06-id-invalido.png)                   |
+| ID válido ausente       | HTML `404`                                                                          | [07-id-ausente.png](evidencias/07-id-ausente.png)                     |
+| Funcionalidades previas | Listado y lectura siguen funcionando                                                | [01-listado-precarga.png](evidencias/01-listado-precarga.png)         |
+
+### 14.3 Solicitudes reproducibles
+
+ID usado: `6b0b9fe48c452b7eee7850b9`. Se usó Ana Ejemplo (`ana@example.com`) por ser dato ficticio de la consigna.
+
+| Solicitud                                                                                               | Resultado obtenido                                                                                                     |
+| ------------------------------------------------------------------------------------------------------- | ---------------------------------------------------------------------------------------------------------------------- |
+| `PUT /api/reservas/6b0b9fe48c452b7eee7850b9` con el JSON del PDF (`personas: 3`, `estado: "pendiente"`) | `200`; mismo ID, `personas: 3`, `estado: "pendiente"`. Luego se restauró `personas: 2`.                                |
+| El mismo PUT con `"estado": "Pendiente"`                                                                | `400 {"error":"Uno o más campos de la reserva no son válidos."}`; documento intacto.                                   |
+| PUT sin `estado`                                                                                        | `400 {"error":"PUT requiere exactamente los siete campos editables.","faltantes":["estado"],"adicionales":[]}`.        |
+| PUT con `administrador: true`                                                                           | `400 {"error":"PUT requiere exactamente los siete campos editables.","faltantes":[],"adicionales":["administrador"]}`. |
+| `POST /reservas/6b0b9fe48c452b7eee7850b9/editar` con los siete campos válidos                           | `303`; `Location: /reservas/6b0b9fe48c452b7eee7850b9`.                                                                 |
+| `POST /reservas/6b0b9fe48c452b7eee7850b9/editar` con `personas=0`                                       | `400`; se volvió a mostrar `editar` con `Prueba Invalida` y `personas=0`, sin modificar MongoDB.                       |
+| `GET /reservas/no-es-id/editar`                                                                         | `400` HTML.                                                                                                            |
+| `GET /reservas/6b0b9fe48c452b7eee7850bf/editar`                                                         | `404` HTML.                                                                                                            |
+| `GET /api/reservas/consulta?sala=Sala%20Norte&orden=personas-asc`                                       | `200`; 1 resultado.                                                                                                    |
+| `GET /api/reservas/consultar`                                                                           | `400`; la ruta correcta es `/consulta`.                                                                                |
+| `GET /api/reservas` después de reiniciar el servidor                                                    | `200`; 2 reservas, ambas con `estado: "pendiente"`.                                                                    |
+
+Los IDs finales son `6b0b9fe48c452b7eee7850b9` (Ana Ejemplo) y `6b0ba0268c452b7eee7850ba` (Bruno Ejemplo). No se crearon registros duplicados.

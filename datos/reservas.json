@@ -1,8 +1,8 @@
 [
     {
         "id": 1,
-        "estudiante": "Victor Hernandez",
-        "email": "victorher@gmail.com",
+        "estudiante": "Victor Ejemplo",
+        "email": "victor.ejemplo@example.com",
         "sala": "Sala Norte",
         "fecha": "2026-09-22",
         "turno": "Tarde",
@@ -10,8 +10,8 @@
     },
     {
         "id": 2,
-        "estudiante": "Nestor Videla",
-        "email": "nestorv@gmail.com",
+        "estudiante": "Nestor Ejemplo",
+        "email": "nestor.ejemplo@example.com",
         "sala": "Sala Sur",
         "fecha": "2026-09-24",
         "turno": "Noche",
